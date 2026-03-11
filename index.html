@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="奇迹塔防">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="msapplication-TileColor" content="#1a1a2e">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="renderer" content="webkit">
+    <meta name="applicable-device" content="pc,mobile">
+    <meta name="description" content="奇迹塔防 - 放置塔防策略游戏">
+    <meta name="keywords" content="塔防,策略,游戏,手机游戏">
+    <title>奇迹塔防</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(120, 40, 140, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(40, 100, 140, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(60, 60, 100, 0.4) 0%, transparent 70%),
+                linear-gradient(180deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+            transition: background 1s ease;
+        }
+
+        /* BOSS背景主题 */
+        body.boss-normal {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(100, 100, 100, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(80, 80, 80, 0.3) 0%, transparent 50%),
+                linear-gradient(180deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+        }
+
+        body.boss-dragon {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(231, 76, 60, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(230, 126, 34, 0.3) 0%, transparent 50%),
+                linear-gradient(180deg, #641e16 0%, #922b21 50%, #641e16 100%);
+        }
+
+        body.boss-ice {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(174, 214, 241, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(133, 193, 233, 0.3) 0%, transparent 50%),
+                linear-gradient(180deg, #1b4f72 0%, #21618c 50%, #1b4f72 100%);
+        }
+
+        body.boss-dark {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(142, 68, 173, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(108, 52, 131, 0.3) 0%, transparent 50%),
+                linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+        }
+
+        body.boss-chaos {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(231, 76, 60, 0.5) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(155, 89, 182, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(241, 196, 15, 0.3) 0%, transparent 70%),
+                linear-gradient(180deg, #4a0e0e 0%, #1a1a2e 50%, #4a0e0e 100%);
+            animation: chaosBackground 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes chaosBackground {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(30deg); }
+        }
+
+        @keyframes bossWarningPulse {
+            0% { 
+                opacity: 0; 
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            20% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            40% { 
+                transform: translate(-50%, -50%) scale(1);
+            }
+            80% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+
+        #gameContainer {
+            position: relative;
+            width: min(1200px, 100vw);
+            height: min(800px, 100vh);
+            background: #1a1a2e;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            touch-action: none;
+            -ms-touch-action: none;
+        }
+
+        /* 移动端全屏优化 */
+        @media (max-width: 768px) {
+            #gameContainer {
+                border-radius: 0;
+                width: 100vw;
+                height: 100vh;
+            }
+        }
+
+        /* 平板端优化 */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            #gameContainer {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+
+        /* 开始界面 - 像素风格 */
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: 
+                linear-gradient(180deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+            z-index: 1000;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        /* 像素风格标题容器 */
+        .pixel-title-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        /* 像素塔图标 */
+        .pixel-tower-icon {
+            width: 100px;
+            height: 120px;
+            margin-bottom: 15px;
+            image-rendering: pixelated;
+            animation: towerFloat 2s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .pixel-tower-icon svg {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            shape-rendering: crispEdges;
+        }
+
+        @keyframes towerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* 像素风格标题 */
+        #startScreen h1 {
+            font-family: 'Microsoft YaHei', 'SimHei', '黑体', sans-serif;
+            font-size: clamp(28px, 6vw, 48px);
+            color: #ff6b6b;
+            text-shadow: 
+                4px 4px 0px #8b0000,
+                -2px -2px 0px #ff9999;
+            margin-bottom: 15px;
+            letter-spacing: 6px;
+            font-weight: 900;
+            animation: pixelGlow 1.5s steps(2) infinite;
+            image-rendering: pixelated;
+        }
+
+        @keyframes pixelGlow {
+            0%, 100% { 
+                text-shadow: 
+                    4px 4px 0px #8b0000,
+                    -2px -2px 0px #ff9999,
+                    0 0 20px rgba(255, 107, 107, 0.5);
+            }
+            50% { 
+                text-shadow: 
+                    4px 4px 0px #8b0000,
+                    -2px -2px 0px #ff9999,
+                    0 0 40px rgba(255, 107, 107, 0.8);
+            }
+        }
+
+        /* 像素风格副标题 */
+        #startScreen .subtitle {
+            font-family: 'Microsoft YaHei', 'SimHei', '黑体', sans-serif;
+            font-size: clamp(12px, 2.5vw, 16px);
+            color: #4ecca3;
+            margin-bottom: 50px;
+            letter-spacing: 4px;
+            font-weight: 700;
+            text-shadow: 2px 2px 0px #1a5c4a;
+            opacity: 0.9;
+        }
+
+        /* 像素装饰线 */
+        .pixel-line {
+            width: 200px;
+            height: 4px;
+            background: repeating-linear-gradient(
+                90deg,
+                #4ecca3 0px,
+                #4ecca3 8px,
+                transparent 8px,
+                transparent 12px
+            );
+            margin: 20px 0;
+            image-rendering: pixelated;
+        }
+
+        /* 像素风格按钮 */
+        .btn {
+            padding: 16px 32px;
+            font-size: clamp(12px, 2.5vw, 16px);
+            border: 4px solid #fff;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-family: 'Microsoft YaHei', 'SimHei', '黑体', sans-serif;
+            position: relative;
+            overflow: hidden;
+            transform: scale(1);
+            -webkit-appearance: none;
+            appearance: none;
+            min-width: 180px;
+            min-height: 56px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            image-rendering: pixelated;
+            box-shadow: 
+                4px 4px 0px rgba(0,0,0,0.5),
+                inset -2px -2px 0px rgba(0,0,0,0.2),
+                inset 2px 2px 0px rgba(255,255,255,0.3);
+        }
+
+        /* 移动端按钮优化 */
+        @media (max-width: 480px) {
+            .btn {
+                padding: 14px 24px;
+                font-size: 12px;
+                min-height: 48px;
+                min-width: 160px;
+                border-width: 3px;
+            }
+        }
+
+        .btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 
+                6px 6px 0px rgba(0,0,0,0.5),
+                inset -2px -2px 0px rgba(0,0,0,0.2),
+                inset 2px 2px 0px rgba(255,255,255,0.3);
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0px rgba(0,0,0,0.5),
+                inset -2px -2px 0px rgba(0,0,0,0.2),
+                inset 2px 2px 0px rgba(255,255,255,0.3);
+        }
+
+        /* 像素风格主按钮 */
+        .btn-primary {
+            background: #e94560;
+            color: white;
+            border-color: #ff9999;
+        }
+
+        .btn-primary:hover {
+            background: #ff6b6b;
+        }
+
+        /* 像素风格图鉴按钮 */
+        .btn-secondary {
+            background: #9b59b6;
+            color: white;
+            border-color: #d2b4de;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #af7ac5;
+        }
+
+        /* 游戏主界面 */
+        #gameScreen {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 顶部信息栏 */
+        #topBar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 10px;
+            z-index: 100;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #eaeaea;
+            font-size: clamp(12px, 2.5vw, 16px);
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stat-gold .stat-icon { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #333; }
+        .stat-life .stat-icon { background: linear-gradient(135deg, #e94560, #c0392b); color: white; }
+        .stat-wave .stat-icon { background: linear-gradient(135deg, #4ecca3, #27ae60); color: #333; }
+        .stat-score .stat-icon { background: linear-gradient(135deg, #5dade2, #3498db); color: white; }
+        .stat-total-score .stat-icon { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
+
+        .score-popup {
+            position: absolute;
+            color: #ffd700;
+            font-size: 20px;
+            font-weight: bold;
+            pointer-events: none;
+            animation: scoreFloat 1s ease-out forwards;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            z-index: 1000;
+        }
+
+        @keyframes scoreFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.5);
+            }
+        }
+
+        /* 游戏画布 */
+        #gameCanvas {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: calc(100% - 280px);
+            height: calc(100% - 50px);
+            background: url('tower_defense_bg.png') center/cover no-repeat;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        /* 移动端画布优化 */
+        @media (max-width: 900px) {
+            #gameCanvas {
+                width: 100%;
+                height: calc(60% - 50px);
+                top: 50px;
+                left: 0;
+            }
+        }
+
+        /* 小屏手机优化 */
+        @media (max-width: 480px) {
+            #gameCanvas {
+                height: calc(55% - 50px);
+            }
+        }
+
+        /* 右侧控制面板 */
+        #sidePanel {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 280px;
+            height: calc(100% - 50px);
+            background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.7) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 15px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 移动端控制面板优化 */
+        @media (max-width: 900px) {
+            #sidePanel {
+                width: 100%;
+                height: 40%;
+                top: auto;
+                bottom: 0;
+                right: 0;
+            }
+        }
+
+        /* 小屏手机控制面板优化 */
+        @media (max-width: 480px) {
+            #sidePanel {
+                height: 45%;
+                padding: 10px;
+            }
+        }
+
+        .panel-title {
+            color: #e94560;
+            font-size: 16px;
+            margin-bottom: 12px;
+            text-align: center;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 8px;
+            text-shadow: 0 0 10px rgba(233,69,96,0.3);
+        }
+
+        /* 防御塔选择 */
+        .tower-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* 移动端塔网格优化 */
+        @media (max-width: 480px) {
+            .tower-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+        }
+
+        /* 平板端塔网格优化 */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .tower-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .tower-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            min-height: 60px;
+        }
+
+        /* 移动端塔卡片优化 */
+        @media (max-width: 480px) {
+            .tower-card {
+                padding: 6px;
+                min-height: 55px;
+            }
+            
+            .pixel-tower-icon {
+                width: 80px;
+                height: 96px;
+            }
+            
+            #startScreen h1 {
+                font-size: 20px;
+                letter-spacing: 2px;
+            }
+            
+            #startScreen .subtitle {
+                font-size: 8px;
+            }
+        }
+
+        .tower-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .tower-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .tower-card:hover::before {
+            opacity: 1;
+        }
+
+        .tower-card:active {
+            transform: scale(0.95);
+        }
+
+        .tower-card.selected {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.25);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+            animation: selectedPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes selectedPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(233, 69, 96, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(233, 69, 96, 0.7); }
+        }
+
+        .tower-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .tower-card.disabled:hover {
+            transform: none;
+        }
+
+        .tower-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            margin: 0 auto 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .tower-name {
+            color: #eaeaea;
+            font-size: 11px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .tower-cost {
+            color: #ffd700;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* 游戏控制按钮 */
+        .game-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Microsoft YaHei', sans-serif;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-btn.start {
+            background: linear-gradient(135deg, #4ecca3, #27ae60);
+            color: #333;
+        }
+
+        .control-btn.start:hover {
+            box-shadow: 0 6px 25px rgba(39, 174, 96, 0.5);
+        }
+
+        .control-btn.pause {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: #333;
+        }
+
+        .control-btn.pause:hover {
+            box-shadow: 0 6px 25px rgba(243, 156, 18, 0.5);
+        }
+
+        .control-btn.speed {
+            background: linear-gradient(135deg, #5dade2, #3498db);
+            color: white;
+        }
+
+        .control-btn.speed:hover {
+            box-shadow: 0 6px 25px rgba(52, 152, 219, 0.5);
+        }
+
+        /* 波次信息 */
+        .wave-info {
+            margin-top: 18px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            color: #eaeaea;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .wave-info h3 {
+            color: #e94560;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .wave-info p {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* 游戏结束界面 */
+        #gameOverScreen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #gameOverScreen h2 {
+            font-size: clamp(28px, 6vw, 48px);
+            color: #e94560;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(233,69,96,0.5);
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #gameOverScreen .final-score {
+            font-size: clamp(18px, 4vw, 24px);
+            color: #eaeaea;
+            margin-bottom: 30px;
+        }
+
+        #gameOverScreen .high-score {
+            font-size: 16px;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        /* 塔出售菜单 */
+        #sellMenu {
+            display: none;
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 18px;
+            border: 2px solid #e94560;
+            z-index: 500;
+            min-width: 180px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #sellMenu h4 {
+            color: #e94560;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sell-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .sell-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .sell-btn:active {
+            transform: scale(0.95);
+        }
+
+        .sell-btn.sell {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            color: white;
+        }
+
+        .sell-btn.close {
+            background: #666;
+            color: white;
+        }
+
+        /* 新手引导 */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tutorial-box {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #e94560;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .tutorial-box h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .tutorial-box p {
+            color: #eaeaea;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        /* 全屏闪光特效 */
+        .flash-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            z-index: 4000;
+            pointer-events: none;
+        }
+
+        .flash-effect.active {
+            animation: flash 0.3s ease-out;
+        }
+
+        @keyframes flash {
+            0% { opacity: 0.8; }
+            100% { opacity: 0; }
+        }
+
+        /* 设置按钮 */
+        .settings-btn {
+            position: absolute;
+            top: 55px;
+            left: 10px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 0.2s;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.1);
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* 设置面板 */
+        .settings-panel {
+            position: absolute;
+            top: 100px;
+            left: 10px;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 12px;
+            z-index: 101;
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .settings-panel h4 {
+            color: #e94560;
+            margin-bottom: 10px;
+        }
+
+        .setting-item {
+            margin-bottom: 10px;
+            color: #eaeaea;
+            font-size: 13px;
+        }
+
+        .setting-item input[type="range"] {
+            width: 120px;
+            margin-left: 10px;
+        }
+
+        /* 帮助按钮 */
+        .help-btn {
+            position: absolute;
+            top: 55px;
+            left: 55px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 0.2s;
+        }
+
+        .help-btn:hover {
+            transform: scale(1.1);
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* 帮助面板 */
+        .help-panel {
+            position: absolute;
+            top: 100px;
+            left: 55px;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            z-index: 101;
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+            max-width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e94560;
+        }
+
+        .help-panel h4 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .help-section {
+            margin-bottom: 15px;
+        }
+
+        .help-section h5 {
+            color: #4ecca3;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .help-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .help-section li {
+            color: #eaeaea;
+            font-size: 12px;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            #gameCanvas {
+                width: 100%;
+                height: calc(60% - 50px);
+            }
+            
+            #sidePanel {
+                width: 100%;
+                height: 40%;
+                top: auto;
+                bottom: 0;
+            }
+            
+            .tower-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .tower-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            #topBar {
+                padding: 0 5px;
+            }
+            
+            .stat {
+                gap: 4px;
+                font-size: 11px;
+            }
+            
+            .stat-icon {
+                width: 22px;
+                height: 22px;
+                font-size: 12px;
+            }
+        }
+
+        /* 技能特效 */
+        @keyframes explosion {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 2s ease-in-out infinite;
+        }
+
+        /* Buff显示 */
+        #buffsContainer {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .buff-item {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            border: 2px solid;
+            animation: buffPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes buffPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 图鉴按钮 */
+        .bestiary-btn {
+            position: absolute;
+            top: 55px;
+            right: 290px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 0.2s;
+        }
+
+        .bestiary-btn:hover {
+            transform: scale(1.1);
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* 图鉴界面 */
+        #bestiaryScreen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            flex-direction: column;
+            z-index: 3000;
+            animation: fadeIn 0.3s ease-out;
+            overflow-y: auto;
+        }
+
+        .bestiary-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #e94560;
+        }
+
+        .bestiary-header h2 {
+            color: #e94560;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .bestiary-header p {
+            color: #eaeaea;
+            font-size: 14px;
+        }
+
+        .bestiary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .bestiary-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .bestiary-card:hover {
+            transform: translateY(-3px);
+            border-color: #e94560;
+        }
+
+        .bestiary-card.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .bestiary-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .bestiary-name {
+            color: #eaeaea;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .bestiary-info {
+            color: #aaa;
+            font-size: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bestiary-tier {
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .bestiary-card:not(.locked) .bestiary-tier {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+        }
+
+        .close-bestiary-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #e94560;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-bestiary-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* 随机事件 */
+        .event-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .event-box {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #e94560;
+            box-shadow: 0 20px 60px rgba(233, 69, 96, 0.5);
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .event-box h3 {
+            color: #e94560;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .event-box p {
+            color: #eaeaea;
+            font-size: 16px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 900px) {
+            .bestiary-btn {
+                right: 10px;
+                top: 100px;
+            }
+            
+            .bestiary-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- 开始界面 -->
+        <div id="startScreen">
+            <div class="pixel-title-container">
+                <!-- 像素塔图标 -->
+                <div class="pixel-tower-icon">
+                    <svg viewBox="0 0 20 24" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 草地底座 -->
+                        <rect x="1" y="20" width="18" height="3" fill="#4a7c59"/>
+                        <rect x="2" y="19" width="16" height="1" fill="#5a8c69"/>
+                        <!-- 塔身主体 -->
+                        <rect x="6" y="10" width="8" height="10" fill="#c4a574"/>
+                        <rect x="5" y="10" width="1" height="10" fill="#b49464"/>
+                        <rect x="14" y="10" width="1" height="10" fill="#b49464"/>
+                        <!-- 塔身纹理 -->
+                        <rect x="7" y="12" width="6" height="1" fill="#a48454"/>
+                        <rect x="7" y="15" width="6" height="1" fill="#a48454"/>
+                        <rect x="7" y="18" width="6" height="1" fill="#a48454"/>
+                        <!-- 塔顶平台 -->
+                        <rect x="5" y="8" width="10" height="2" fill="#8b7355"/>
+                        <rect x="4" y="7" width="12" height="1" fill="#7b6345"/>
+                        <!-- 塔顶屋顶 -->
+                        <polygon points="4,7 10,2 16,7" fill="#d4574a"/>
+                        <polygon points="5,7 10,3 15,7" fill="#e5675a"/>
+                        <!-- 魔法水晶 -->
+                        <rect x="9" y="0" width="2" height="2" fill="#7ee8fa"/>
+                        <rect x="9" y="0" width="2" height="1" fill="#aef8ff"/>
+                        <!-- 拱门 -->
+                        <rect x="8" y="16" width="4" height="4" fill="#5a4a3a"/>
+                        <rect x="9" y="17" width="2" height="3" fill="#3a2a1a"/>
+                        <!-- 窗户 -->
+                        <rect x="7" y="12" width="1" height="2" fill="#3a2a1a"/>
+                        <rect x="12" y="12" width="1" height="2" fill="#3a2a1a"/>
+                        <!-- 装饰石块 -->
+                        <rect x="2" y="21" width="2" height="1" fill="#6a5a4a"/>
+                        <rect x="16" y="21" width="2" height="1" fill="#6a5a4a"/>
+                    </svg>
+                </div>
+                <h1>奇迹塔防</h1>
+                <div class="pixel-line"></div>
+                <p class="subtitle">TOWER DEFENSE</p>
+            </div>
+            <button class="btn btn-primary" onclick="startGame()">开始游戏</button>
+            <button class="btn btn-secondary" onclick="openBestiary()">怪兽图鉴</button>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="gameScreen">
+            <!-- 顶部信息栏 -->
+            <div id="topBar">
+                <div class="stat stat-life">
+                    <div class="stat-icon">❤️</div>
+                    <span id="lives">20</span>
+                </div>
+                <div class="stat stat-gold">
+                    <div class="stat-icon">💰</div>
+                    <span id="gold">500</span>
+                </div>
+                <div class="stat stat-wave">
+                    <div class="stat-icon">🌊</div>
+                    <span><span id="wave">1</span></span>
+                </div>
+                <div class="stat stat-score">
+                    <div class="stat-icon">⭐</div>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat stat-total-score">
+                    <div class="stat-icon">🏆</div>
+                    <span id="totalScoreDisplay">总分: 0</span>
+                </div>
+            </div>
+
+            <!-- Buff显示 -->
+            <div id="buffsContainer"></div>
+
+            <!-- 设置按钮 -->
+            <button class="settings-btn" onclick="toggleSettings()" id="settingsBtn">⚙️</button>
+            
+            <!-- 图鉴按钮 -->
+            <button class="bestiary-btn" onclick="openBestiary()">📖</button>
+            
+            <!-- 设置面板 -->
+            <div class="settings-panel" id="settingsPanel">
+                <h4>⚙️ 设置</h4>
+                <div class="setting-item">
+                    <label>🎵 音乐音量:</label>
+                    <input type="range" id="bgmVolume" min="0" max="100" value="50" oninput="updateBGMVolume(this.value)">
+                </div>
+                <div class="setting-item">
+                    <label>🌊 波次模式:</label>
+                    <select id="waveMode" onchange="toggleWaveMode()" style="margin-left: 10px; padding: 4px; border-radius: 4px;">
+                        <option value="manual">手动</option>
+                        <option value="auto">自动</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 帮助按钮 -->
+            <button class="help-btn" onclick="toggleHelp()" id="helpBtn">❓</button>
+            
+            <!-- 帮助面板 -->
+            <div class="help-panel" id="helpPanel">
+                <h4>📖 游戏说明</h4>
+                <div class="help-section">
+                    <h5>🎮 操作说明</h5>
+                    <ul>
+                        <li>🖱️ <b>左键点击</b>: 选择防御塔 / 放置防御塔</li>
+                        <li>🖱️ <b>右键点击</b>: 取消选择</li>
+                        <li>🖱️ <b>点击已放置的塔</b>: 出售防御塔</li>
+                        <li>⌨️ <b>空格键</b>: 开始/暂停波次</li>
+                        <li>⌨️ <b>P键</b>: 暂停/继续游戏</li>
+                        <li>⌨️ <b>1-9键</b>: 快速选择防御塔</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h5>🗺️ 放置规则</h5>
+                    <ul>
+                        <li>✅ <b style="color: #4ecca3">绿色区域</b>: 可以放置防御塔</li>
+                        <li>❌ <b style="color: #e94560">红色区域</b>: 不能放置（路径上）</li>
+                        <li>⚠️ <b style="color: #f39c12">橙色区域</b>: 已有其他防御塔</li>
+                        <li>💡 放置时会显示攻击范围预览</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h5>⚔️ 特殊敌人</h5>
+                    <ul>
+                        <li>💣 <b>炸弹人</b>: 会攻击防御塔</li>
+                        <li>🔨 <b>破坏者</b>: 高伤害，优先攻击塔</li>
+                        <li>🚗 <b>攻城车</b>: 远程攻击塔</li>
+                        <li>🗡️ <b>刺客</b>: 快速接近并攻击塔</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 游戏画布 -->
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 右侧控制面板 -->
+            <div id="sidePanel">
+                <div class="panel-title">🏰 防御塔</div>
+                <div class="tower-grid" id="towerGrid"></div>
+
+                <div class="panel-title">🎮 控制</div>
+                <div class="game-controls">
+                    <button class="control-btn start" id="startWaveBtn" onclick="startWave()">开始波次</button>
+                    <button class="control-btn pause" onclick="togglePause()">暂停</button>
+                </div>
+                <div class="game-controls">
+                    <button class="control-btn speed" onclick="toggleSpeed()">1x</button>
+                </div>
+
+                <div class="wave-info">
+                    <h3>📋 下一波</h3>
+                    <p id="nextWaveInfo">普通小兵 x 8</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div id="gameOverScreen">
+            <h2 id="gameOverTitle">游戏结束</h2>
+            <p class="high-score" id="highScoreText" style="display:none;">🏆 最高分：<span id="highScore">0</span></p>
+            <div class="final-score">
+                <div id="scoreBreakdown" style="margin-bottom: 15px; font-size: 14px; color: #aaa;">
+                    <div>击杀得分: 0</div>
+                    <div>波次奖励: 0</div>
+                    <div>击杀数奖励: 0</div>
+                </div>
+                <div style="font-size: 28px; color: #ffd700; font-weight: bold;">总分：<span id="finalScore">0</span></div>
+            </div>
+            <button class="btn btn-primary" onclick="restartGame()">再来一局</button>
+        </div>
+
+        <!-- 塔出售菜单 -->
+        <div id="sellMenu">
+            <h4 id="sellTowerName">防御塔</h4>
+            <button class="sell-btn sell" onclick="sellTower()">
+                出售 (💰<span id="sellPrice">50</span>)
+            </button>
+            <button class="sell-btn close" onclick="closeSellMenu()">关闭</button>
+        </div>
+
+        <!-- 闪光特效 -->
+        <div class="flash-effect" id="flashEffect"></div>
+
+        <!-- 图鉴界面 -->
+        <div id="bestiaryScreen">
+            <button class="close-bestiary-btn" onclick="closeBestiary()">✕</button>
+            <div class="bestiary-header">
+                <h2>📖 怪兽图鉴</h2>
+                <p>已发现: <span id="discoveredCount">0</span> / <span id="totalCount">0</span></p>
+            </div>
+            <div class="bestiary-grid" id="bestiaryGrid"></div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
